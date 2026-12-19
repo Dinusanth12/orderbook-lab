@@ -1,0 +1,15 @@
+{
+  "name": "orderbook-lab",
+  "version": "0.1.0",
+  "description": "A limit order book, a matching engine and a market-making game in the browser. No dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "serve": "python -m http.server 8000"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

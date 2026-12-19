@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>orderbook-lab: be the market maker</title>
+  <meta name="description" content="A live limit order book and matching engine in your browser. Quote a bid and an ask, earn the spread, and learn what adverse selection costs.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>orderbook-lab</h1>
+    <p class="muted">You are the market maker. Quote a bid and an ask, earn the spread from traders who know nothing, and try not to get picked off by the ones who know more.</p>
+  </header>
+
+  <section class="controls" aria-label="Market">
+    <button id="run" class="primary" aria-pressed="false">Start</button>
+    <button id="step">One step</button>
+    <label>Speed
+      <select id="speed"><option value="5">5 steps a second</option><option value="15" selected>15 steps a second</option><option value="40">40 steps a second</option><option value="120">120 steps a second</option></select>
+    </label>
+    <label>Market
+      <select id="preset"><option>Calm</option><option selected>Normal</option><option>Volatile</option></select>
+    </label>
+    <button id="new">New market</button>
+    <label class="check"><input id="reveal" type="checkbox"> Show fair value</label>
+  </section>
+
+  <section class="controls quote" aria-label="Your quotes">
+    <label class="check"><input id="quoting" type="checkbox" checked> Quoting</label>
+    <label>Half spread <output id="half-out"></output><input id="half" type="range" min="1" max="12" step="1" value="3"></label>
+    <label>Size <output id="size-out"></output><input id="size" type="range" min="1" max="20" step="1" value="5"></label>
+    <label>Inventory skew <output id="skew-out"></output><input id="skew" type="range" min="0" max="0.3" step="0.01" value="0.05"></label>
+    <label>Max inventory <output id="maxinv-out"></output><input id="maxinv" type="range" min="5" max="100" step="5" value="40"></label>
+    <button id="flatten">Flatten position</button>
+  </section>
+
+  <div class="tiles">
+    <div><span>P&amp;L</span><b id="t-pnl"></b></div>
+    <div><span>Inventory</span><b id="t-inv"></b></div>
+    <div><span>Fills</span><b id="t-fills"></b></div>
+    <div><span>Edge per fill vs noise traders</span><b id="t-noise"></b></div>
+    <div><span>Edge per fill vs informed traders</span><b id="t-informed"></b></div>
+    <div><span>Step</span><b id="t-step"></b></div>
+  </div>
+
+  <main class="grid">
+    <div>
+      <h2>Order book</h2>
+      <table id="ladder"><thead><tr><th>Bids (lots)</th><th>Price</th><th>Asks (lots)</th></tr></thead><tbody></tbody></table>
+      <h2>Trades</h2>
+      <div class="scroll"><table id="tape"><thead><tr><th>Step</th><th>Taker</th><th>Price</th><th>Lots</th><th>Who</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div>
+      <h2>Price</h2>
+      <div id="legend" class="legend"></div>
+      <div id="price-chart" class="chart"></div>
+      <div class="pair">
+        <div><h2>P&amp;L</h2><div id="pnl-chart" class="chart"></div></div>
+        <div><h2>Inventory</h2><div id="inv-chart" class="chart"></div></div>
+      </div>
+    </div>
+  </main>
+
+  <details>
+    <summary>What is going on</summary>
+    <p>A fair value nobody can see drifts each step and sometimes jumps on news. Six background market makers quote around their own noisy guess of it. Noise traders buy and sell at market for reasons that have nothing to do with price. Informed traders know the fair value, and they move first: when a quote is stale after a jump, they take it before anyone can update.</p>
+    <p>Your bid and ask sit at the mid, plus or minus the half spread, shifted by the skew times your inventory. Every trade with a noise trader earns you about half the spread. Every trade with an informed trader loses you the gap between your price and where the value really was. The two edge tiles measure exactly that, ten steps after each fill.</p>
+    <p>Things to try: a one tick half spread on Volatile, then six. Skew at zero against skew at 0.1, and watch the inventory chart. Turn on Show fair value and see which of your fills came right before a jump.</p>
+    <p>Space starts and pauses. Every market is seeded, and the engine underneath is a price-time priority matching engine with its own test suite.</p>
+  </details>
+
+  <footer class="muted">A teaching simulation, not a model of any real market. <a href="https://github.com/Dinusanth12/orderbook-lab">Source</a></footer>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
