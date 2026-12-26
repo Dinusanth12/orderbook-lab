@@ -104,12 +104,30 @@ function renderTape() {
   $("#tape tbody").innerHTML = rows.join("");
 }
 
+// Set a tile's text and briefly flash it teal (up) or red (down) when its number moves.
+const tilePrev = new Map();
+function setTile(sel, text, value) {
+  const el = $(sel);
+  if (el.textContent !== text) el.textContent = text;
+  if (value !== undefined) {
+    const was = tilePrev.get(sel);
+    if (was !== undefined && value !== was) {
+      const cls = value > was ? "flash-up" : "flash-down";
+      el.classList.remove("flash-up", "flash-down");
+      void el.offsetWidth; // restart the transition
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), 420);
+    }
+    tilePrev.set(sel, value);
+  }
+}
+
 function renderTiles() {
   const p = market.player;
   const per = (b) => (b.fills ? money((b.markout / b.fills) * market.o.tickSize * market.o.lotSize) : "n/a");
-  $("#t-pnl").textContent = money(market.pnlDollars());
-  $("#t-inv").textContent = `${p.inventory > 0 ? "+" : ""}${p.inventory} lots`;
-  $("#t-fills").textContent = p.fills.toLocaleString();
+  setTile("#t-pnl", money(market.pnlDollars()), market.pnlDollars());
+  setTile("#t-inv", `${p.inventory > 0 ? "+" : ""}${p.inventory} lots`, p.inventory);
+  setTile("#t-fills", p.fills.toLocaleString(), p.fills);
   $("#t-noise").textContent = per(market.byType.noise);
   $("#t-informed").textContent = per(market.byType.informed);
   $("#t-step").textContent = market.t.toLocaleString();
